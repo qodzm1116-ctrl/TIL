@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My work</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ===== My work 섹션 ===== -->
+    <section id="work" class="section">
+        <div class="max-container">
+
+
+        <!-- 제목 설명 -->
+        <h2 class="title">My work</h2>
+        <p class="description">Projects</p>
+
+        <!-- 카테고리 버튼 4개 (숫자 딱지 포함, 첫 번째만 선택 상태) -->
+        <ul class="categories">
+            <li>
+                <button class="category category--selected">
+                    All <span class="category__count">8</span>
+                </button>
+            </li>
+            <li>
+                <button class="category">
+                    Front-end <span class="category__count">4</span>
+                </button>
+            </li>
+            <li>
+                <button class="category">
+                    Back-end <span class="category__count">2</span>
+                </button>
+            </li>
+            <li>
+                <button class="category">
+                    AI · AX <span class="category__count">2</span>
+                </button>
+            </li>
+        </ul>
+        <!-- 프로젝트 카드 8개 -->
+        <ul class="projects">
+
+            <!-- 프로젝트 1 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p1/600/450"
+                        alt="쇼핑몰 클론 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">쇼핑몰 클론</h3>
+                        <p>HTML, CSS 반응형</p>
+                    </div>
+                </a>
+            </li>
+
+            <!-- 프로젝트 2 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p2/600/450"
+                        alt="카페 주문 페이지 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">카페 주문 페이지</h3>
+                        <p>form, input</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 3 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p3/600/450"
+                        alt="코딩그램 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">코딩그램</h3>
+                        <p>flex, position</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 4 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p4/600/450"
+                        alt="카톡 채팅방 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">카톡 채팅방</h3>
+                        <p>단위 px · % · rem</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 5 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p5/600/450"
+                        alt="병원 예약 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">병원 예약</h3>
+                        <p>시멘틱 태그</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 6 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p6/600/450"
+                        alt="게시판 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">Streamlit 게시판</h3>
+                        <p>Python, SQL</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 7 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p7/600/450"
+                        alt="판매량 예측 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">판매량 예측</h3>
+                        <p>pandas, AI</p>
+                    </div>    
+                </a>
+            </li>
+
+            <!-- 프로젝트 8 -->
+            <li class="project">
+                <a class="project__link" href="#">
+                    <img class="project__img" src="https://picsum.photos/seed/p8/600/450"
+                        alt="포트폴리오 프로젝트 화면" width="600" height="450" loading="lazy">
+                    <div class="project__metadata">
+                        <h3 class="project__title">포트폴리오</h3>
+                        <p>transform, transition</p>
+                    </div>    
+                </a>
+            </li>
+
+            
+            </ul>
+        </div>
+    </section>
+    <!-- ===== My work 섹션 끝 ===== -->
+
+    <!-- ===== 맨 위로 버튼 (section 밖, body 맨 아래) ===== -->
+    <a class ="arrow-up" href="#work" aria-label="맨 위로">↑</a>
+
+</body>
+</html>
+
+LLM으로 생성한 HTML 포트폴리오 코드를 읽고 직접 작성하며 구조를 익혔다.
+코드 작성을 몇번 해보지 않아서 시간이 꽤 걸렸지만, 코드를 따라 적으며 요소 배치를 체감한 시간이었고 다음에는 작은 단위로 쪼개서 속도를 높여 보아야겠다.
+또한 모르는 영어랑 뜻을 잘 몰라서 단어도 공부해야되겠다.
+다음에 코드 작성할 때에는 제한시간을 두고 해봐야되겠다.
