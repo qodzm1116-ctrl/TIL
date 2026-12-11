@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 칼로리 체크</title>
+  <!-- 제목용 굵은 글꼴 (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== 기본 설정 ===== */
+    * {
+      margin: 0;                          /* 기본 바깥 여백 없애기 */
+      padding: 0;                         /* 기본 안쪽 여백 없애기 */
+      box-sizing: border-box;             /* 패딩, 테두리를 크기 안에 포함 */
+    }
+
+    body {
+      background: linear-gradient(180deg, #e9fbf1 0%, #f6fbff 60%, #ffffff 100%);  /* 위는 연한 민트 → 아래는 흰색 */
+      color: #1f2937;                     /* 진한 회색 글자 */
+      font-family: "Pretendard", "맑은 고딕", sans-serif;
+      padding: 32px 16px 48px;            /* 화면 가장자리 여백 */
+      min-height: 100vh;
+    }
+
+    /* ===== 전체 상자: 가운데 정렬 ===== */
+    .wrap {
+      max-width: 440px;                   /* 휴대폰 화면 크기 */
+      margin: 0 auto;                     /* 화면 가운데 */
+    }
+
+    /* ===== 제목 영역 ===== */
+    .hero {
+      text-align: center;                 /* 가운데 정렬 */
+      margin-bottom: 26px;
+    }
+
+    /* 동그란 운동 아이콘 배지 */
+    .badge {
+      display: flex;                      /* 한 줄을 혼자 쓰고, 이모지를 정가운데 */
+      justify-content: center;
+      align-items: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;                 /* 동그라미 */
+      background: linear-gradient(135deg, #34d399, #10b981);  /* 초록 그라데이션 */
+      font-size: 36px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);       /* 초록빛 그림자 */
+      margin: 0 auto 14px;                /* 가운데 + 아래 간격 */
+    }
+
+    .episode {
+      display: inline-block;
+      background-color: #fff3eb;          /* 연한 주황 배경 */
+      color: #f97316;                     /* 주황 글자 */
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;               /* 알약 모양 */
+      margin-bottom: 10px;
+    }
+
+    .hero__title {
+      font-family: "Black Han Sans", "맑은 고딕", sans-serif;  /* 굵고 힘 있는 제목 글꼴 */
+      font-size: 38px;
+      font-weight: normal;
+      line-height: 1.2;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+
+    .hero__title span {
+      color: #10b981;                     /* "칼로리"만 초록색 강조 */
+    }
+
+    .hero__sub {
+      color: #6b7280;                     /* 흐린 회색 */
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ===== 카드 공통 ===== */
+    .card {
+      background-color: #ffffff;          /* 흰 카드 */
+      border-radius: 18px;                /* 둥근 모서리 */
+      padding: 22px;                      /* 안쪽 여백 */
+      margin-bottom: 16px;                /* 카드 사이 간격 */
+      box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);  /* 은은한 그림자 */
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      color: #9ca3af;                     /* 흐린 안내 */
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    /* 입력 한 줄 (이름표 + 입력칸) */
+    .field {
+      margin-bottom: 14px;                /* 줄 사이 간격 */
+    }
+
+    .field > label,
+    .field-title {
+      display: block;                     /* 이름표를 한 줄 전체로 */
+      font-size: 13px;
+      font-weight: bold;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    /* 입력칸 공통 */
+    .field input[type="number"],
+    .field select,
+    .add-row input,
+    .add-row select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      background-color: #f3f4f6;          /* 연한 회색 칸 */
+      color: #111827;
+      border: 2px solid transparent;      /* 평소엔 테두리 안 보이게 */
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .add-row input:focus,
+    .add-row select:focus {
+      border-color: #34d399;              /* 입력 중이면 초록 테두리 */
+      background-color: #ffffff;
+    }
+
+    /* 성별 선택 (남 / 여 버튼 두 개 나란히) */
+    .gender {
+      display: flex;                      /* 옆으로 나란히 */
+      gap: 10px;
+    }
+
+    .gender label {
+      flex: 1;                            /* 두 버튼이 같은 너비 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      background-color: #f3f4f6;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .gender input {
+      accent-color: #10b981;              /* 동그라미 선택 색: 초록 */
+    }
+
+    /* ===== 추가 입력 줄: 이름 | 개수 | 칼로리 | 추가 ===== */
+    .add-row {
+      display: flex;                      /* 옆으로 나란히 */
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .grow  { flex: 1; min-width: 0; }     /* 남는 너비를 차지 */
+    .add-row .small { width: 66px; flex-shrink: 0; padding: 0 6px; text-align: center; }
+
+    /* 추가 버튼 */
+    .add-btn {
+      height: 44px;
+      padding: 0 14px;
+      background-color: #10b981;          /* 초록 */
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .add-btn:active { transform: scale(0.96); }   /* 누르면 살짝 작아짐 */
+
+    /* 운동 카드의 추가 버튼은 주황 */
+    .card--exercise .add-btn { background-color: #f97316; }
+    .card--exercise .field input:focus,
+    .card--exercise .add-row input:focus,
+    .card--exercise .add-row select:focus { border-color: #fdba74; }
+
+    /* 다시 쓰기 버튼 */
+    .reset-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* 목록 한 줄: 항목 ↔ 값 양 끝으로 */
+    .row {
+      display: flex;
+      justify-content: space-between;     /* 양 끝으로 */
+      padding: 11px 0;
+      border-top: 1px solid #f0f1f3;      /* 줄 사이 구분선 */
+      font-size: 15px;
+    }
+
+    .row span:first-child { color: #6b7280; }
+
+    /* 목록 합계 줄 */
+    .sum {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    .sum strong { color: #10b981; }
+    .card--exercise .sum strong { color: #f97316; }
+
+    .msg {
+      color: #ef4444;                     /* 빨간 안내 */
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    /* ===== 결과 보기 버튼 ===== */
+    .btn {
+      width: 100%;
+      height: 56px;
+      background: linear-gradient(90deg, #10b981, #34d399);  /* 초록 그라데이션 */
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .btn:hover  { transform: translateY(-2px); }  /* 마우스 올리면 살짝 위로 */
+    .btn:active { transform: scale(0.98); }       /* 누르면 살짝 작아짐 */
+
+    /* 오류 문구 */
+    .error {
+      color: #ef4444;
+      font-size: 14px;
+      text-align: center;
+      margin: 10px 0 6px;
+      min-height: 20px;
+    }
+
+    /* ===== 결과 카드 (처음에는 숨김) ===== */
+    .result { display: none; }
+    .result.show { display: block; }
+
+    .speech {
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 14px;
+      color: #374151;
+    }
+
+    .big {
+      color: #f97316;                     /* 주황 큰 숫자 */
+      font-size: 40px;
+      font-weight: 800;
+    }
+
+    /* 결과 한마디 상자 */
+    .result #diff {
+      background-color: #ecfdf5;          /* 연한 초록 상자 */
+      color: #065f46;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: bold;
+    }
+
+    /* ===== 먹은 양을 운동으로 쓰려면 ===== */
+    .burn-title {
+      font-size: 15px;
+      color: #111827;
+      margin: 20px 0 10px;
+    }
+
+    .burn {
+      display: flex;                      /* 카드 4개를 나란히 */
+      flex-wrap: wrap;                    /* 2개씩 두 줄로 */
+      gap: 10px;
+    }
+
+    .burn__item {
+      width: calc(50% - 5px);             /* 한 줄에 2개 */
+      background-color: #fff7ed;          /* 연한 주황 칸 */
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;             /* 아이콘, 이름, 시간을 세로로 */
+      gap: 2px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .burn__icon { font-size: 22px; }
+    .burn__item strong { color: #f97316; font-size: 16px; }
+
+    /* 안내 문구 */
+    .notice {
+      color: #9ca3af;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+  <script>
+    // ===== 기억할 상자 (딱 한 번만!) =====
+    let 먹은합계 = 0;          // 추가한 음식 칼로리 합계
+    let 운동합계 = 0;          // 추가한 운동 칼로리 합계
+
+    // 분을 '1시간 20분'처럼 바꿔 주는 도우미 (예: 80 → '약 1시간 20분')
+    let 시간글자 = (분) => {
+      분 = Math.round(분);
+      if (분 < 60) return '약 ' + 분 + '분';
+      return '약 ' + Math.floor(분 / 60) + '시간 ' + (분 % 60) + '분';
+    };
+  </script>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <!-- ===== 제목 ===== -->
+    <header class="hero">
+      <div class="badge">🏃</div>                                   <!-- 운동 아이콘 -->
+      <p class="episode">TODAY · 나의 하루 기록</p>
+      <h1 class="hero__title">오늘의 <span>칼로리</span> 체크</h1>
+      <p class="hero__sub">먹은 만큼, 움직인 만큼! 💪<br>오늘 하루를 숫자로 확인해 봐요.</p>
+    </header>
+
+    <main>
+      <!-- ===== 1. 내 몸 정보 ===== -->
+      <section class="card">
+        <h2 class="card-title">🙋 내 몸 정보</h2>
+
+        <!-- 성별 -->
+        <div class="field">
+          <span class="field-title">성별</span>
+          <div class="gender">
+            <label><input type="radio" name="gender" value="male" checked> 남</label>
+            <label><input type="radio" name="gender" value="female"> 여</label>
+          </div>
+        </div>
+
+        <!-- 나이 -->
+        <div class="field">
+          <label for="age">나이 (세)</label>
+          <input type="number" id="age" min="10" max="100" placeholder="예: 25">
+        </div>
+
+        <!-- 키 -->
+        <div class="field">
+          <label for="height">키 (cm)</label>
+          <input type="number" id="height" min="100" max="230" placeholder="예: 165">
+        </div>
+
+        <!-- 몸무게 -->
+        <div class="field">
+          <label for="weight">몸무게 (kg)</label>
+          <input type="number" id="weight" min="30" max="250" placeholder="예: 55">
+        </div>
+
+        <!-- 활동량 -->
+        <div class="field">
+          <label for="activity">평소 활동량 (운동은 아래 🔥에 따로 적어요)</label>
+          <select id="activity">
+            <option value="1.2">거의 안 움직임 (주로 앉아서 지냄)</option>
+            <option value="1.375" selected>가벼움 (집안일, 출퇴근 정도)</option>
+            <option value="1.55">보통 (서서 일하거나 많이 걸음)</option>
+            <option value="1.725">많음 (몸 쓰는 일)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- ===== 2. 오늘 먹은 음식 ===== -->
+      <section class="card">
+        <h2 class="card-title">🍚 오늘 먹은 음식</h2>
+        <p class="hint">음식 이름을 고르면 1인분 칼로리가 자동으로 들어가요. 목록에 없는 음식은 칼로리를 직접 적어요.</p>
+
+        <!-- 입력 줄: 음식 | 개수 | 1개 칼로리 | 추가 -->
+        <div class="add-row">
+          <input class="grow" id="foodName" list="foodList" placeholder="예: 라면" aria-label="음식 이름"
+                 oninput="
+                   // 아래 음식 목록(datalist)에서 같은 이름을 찾아 칼로리 채우기
+                   let 찾음 = false;
+                   for (let 옵션 of document.querySelectorAll('#foodList option')) {
+                     if (옵션.value === this.value) {
+                       document.querySelector('#foodKcal').value = 옵션.dataset.kcal;
+                       찾음 = true;
+                     }
+                   }
+                   if (찾음) {
+                     document.querySelector('#foodMsg').textContent = '';
+                   } else if (this.value.trim() !== '') {
+                     // 목록에 없는 음식이면 직접 적으라고 안내
+                     document.querySelector('#foodMsg').textContent = '목록에 없는 음식이에요. 포장지 영양성분표나 검색한 칼로리를 직접 적어 주세요.';
+                   }
+                 ">
+          <input class="small" id="foodQty" type="number" min="0.5" step="0.5" value="1" aria-label="개수">
+          <input class="small" id="foodKcal" type="number" min="0" placeholder="kcal" aria-label="1개 칼로리">
+          <button class="add-btn" onclick="
+            // 1. 적은 값 가져오기
+            let 음식이름 = document.querySelector('#foodName').value.trim();          // 음식 음식이름
+            let 개수 = Number(document.querySelector('#foodQty').value) || 1;     // 개수 (비었으면 1)
+            let 한개 = Number(document.querySelector('#foodKcal').value);         // 1개 음식kcal
+
+            // 2. 빈칸 검사
+            if (!음식이름 || !한개) {
+              document.querySelector('#foodMsg').textContent = '음식 이름과 칼로리를 적어 주세요.';
+            } else {
+              // 3. 합계에 더하고 목록에 한 줄 추가
+              let 음식kcal = 개수 * 한개;
+              먹은합계 = 먹은합계 + 음식kcal;
+              document.querySelector('#foods').innerHTML += '<div class=row><span>' + 음식이름 + ' ' + 개수 + '개</span><span>' + Math.round(음식kcal).toLocaleString() + ' kcal</span></div>';
+              document.querySelector('#foodSum').textContent = Math.round(먹은합계).toLocaleString() + ' kcal';
+
+              // 4. 입력칸 비우기
+              document.querySelector('#foodName').value = '';
+              document.querySelector('#foodQty').value = 1;
+              document.querySelector('#foodKcal').value = '';
+              document.querySelector('#foodMsg').textContent = '';
+            }
+          ">추가</button>
+        </div>
+        <p class="msg" id="foodMsg"></p>
+
+        <!-- 추가된 음식 목록 -->
+        <div id="foods"></div>
+        <div class="sum">
+          <button class="reset-btn" onclick="
+            먹은합계 = 0;                                                  // 합계 0으로
+            document.querySelector('#foods').innerHTML = '';               // 목록 지우기
+            document.querySelector('#foodSum').textContent = '0 kcal';
+          ">다시 쓰기</button>
+          <span>먹은 양 합계 <strong id="foodSum">0 kcal</strong></span>
+        </div>
+      </section>
+
+      <!-- ===== 3. 오늘 한 운동 ===== -->
+      <section class="card card--exercise">
+        <h2 class="card-title">🔥 오늘 한 운동</h2>
+        <p class="hint">걸음수는 '걸음', 운동은 '분', 직접 입력은 'kcal'로 적어요. (위에 몸무게를 먼저 적어야 해요)</p>
+
+        <!-- 입력 줄: 종류 | 양 | 단위 | 추가 -->
+        <div class="add-row">
+          <select class="grow" id="exType" aria-label="운동 종류"
+                  onchange="
+                    // 종류에 맞게 단위 글자 바꾸기
+                    if (this.value === 'steps') {
+                      document.querySelector('#exUnit').textContent = '걸음';
+                    } else if (this.value === 'kcal') {
+                      document.querySelector('#exUnit').textContent = 'kcal';
+                    } else {
+                      document.querySelector('#exUnit').textContent = '분';
+                    }
+                  ">
+            <option value="steps">걸음수</option>
+            <option value="3.5">걷기 (보통 속도)</option>
+            <option value="8">달리기 (보통 속도)</option>
+            <option value="3.5">웨이트 (보통 강도)</option>
+            <option value="6">웨이트 (강하게)</option>
+            <option value="6.8">자전거</option>
+            <option value="kcal">직접 입력 (운동 앱 kcal)</option>
+          </select>
+          <input class="small" id="exAmount" type="number" min="0" placeholder="양" aria-label="운동 양">
+          <span id="exUnit" style="align-self:center; font-size:13px; width:30px">걸음</span>
+          <button class="add-btn" onclick="
+            // 1. 적은 값 가져오기
+            let 종류칸 = document.querySelector('#exType');
+            let 종류 = 종류칸.value;                                          // steps / kcal / MET 숫자
+            let 운동이름 = 종류칸.options[종류칸.selectedIndex].text;              // 보이는 운동이름
+            let 양 = Number(document.querySelector('#exAmount').value);       // 걸음 / 분 / kcal
+            let 내몸무게 = Number(document.querySelector('#weight').value);     // 1번의 내몸무게
+            let 운동kcal = 0;
+
+            // 2. 빈칸 검사
+            if (!양) {
+              document.querySelector('#exMsg').textContent = '운동 양을 적어 주세요.';
+            } else if (종류 !== 'kcal' && !내몸무게) {
+              document.querySelector('#exMsg').textContent = '위에 몸무게를 먼저 적어 주세요.';
+            } else {
+              // 3. 종류별로 운동kcal 계산
+              if (종류 === 'steps') {
+                운동kcal = 양 * 내몸무게 * 0.0005;                                // 걸음수 × 내몸무게 × 0.0005
+                운동이름 = '걸음수 ' + 양.toLocaleString() + '걸음';
+              } else if (종류 === 'kcal') {
+                운동kcal = 양;                                                   // 적은 그대로
+                운동이름 = '운동 앱 기록';
+              } else {
+                운동kcal = Number(종류) * 내몸무게 * 양 / 60;                       // MET × 내몸무게 × 시간
+                운동이름 = 운동이름 + ' ' + 양 + '분';
+              }
+
+              // 4. 합계에 더하고 목록에 한 줄 추가
+              운동합계 = 운동합계 + 운동kcal;
+              document.querySelector('#exercises').innerHTML += '<div class=row><span>' + 운동이름 + '</span><span>' + Math.round(운동kcal).toLocaleString() + ' kcal</span></div>';
+              document.querySelector('#exSum').textContent = Math.round(운동합계).toLocaleString() + ' kcal';
+
+              // 5. 입력칸 비우기
+              document.querySelector('#exAmount').value = '';
+              document.querySelector('#exMsg').textContent = '';
+            }
+          ">추가</button>
+        </div>
+        <p class="msg" id="exMsg"></p>
+
+        <!-- 추가된 운동 목록 -->
+        <div id="exercises"></div>
+        <div class="sum">
+          <button class="reset-btn" onclick="
+            운동합계 = 0;                                                  // 합계 0으로
+            document.querySelector('#exercises').innerHTML = '';           // 목록 지우기
+            document.querySelector('#exSum').textContent = '0 kcal';
+          ">다시 쓰기</button>
+          <span>운동 합계 <strong id="exSum">0 kcal</strong></span>
+        </div>
+      </section>
+
+      <!-- ===== 진맥 받기 ===== -->
+      <button class="btn" onclick="
+        // 1. 몸 정보 가져오기
+        let 성별 = document.querySelector('input[name=gender]:checked').value;
+        let 나이 = Number(document.querySelector('#age').value);
+        let 키 = Number(document.querySelector('#height').value);
+        let 몸무게 = Number(document.querySelector('#weight').value);
+        let 활동량 = Number(document.querySelector('#activity').value);
+
+        // 2. 빈칸 검사
+        if (!나이 || !키 || !몸무게) {
+          document.querySelector('#error').textContent = '나이, 키, 몸무게를 모두 적어 주세요.';
+          document.querySelector('#result').classList.remove('show');
+        } else {
+          document.querySelector('#error').textContent = '';
+
+          // 3. 기초대사량 (Mifflin-St Jeor 공식)
+          let 기초대사량 = 10 * 몸무게 + 6.25 * 키 - 5 * 나이;
+          if (성별 === 'male') {
+            기초대사량 = 기초대사량 + 5;
+          } else {
+            기초대사량 = 기초대사량 - 161;
+          }
+
+          // 4. 쓴 양 = 기초대사량 × 활동량 + 운동
+          let 생활소모 = 기초대사량 * 활동량;
+          let 총소모 = 생활소모 + 운동합계;
+
+          // 5. 먹은 양 − 쓴 양
+          let 차이 = Math.round(먹은합계 - 총소모);
+          let 한마디 = '';
+          if (먹은합계 === 0) {
+            한마디 = '먹은 음식을 추가하면 쓴 양과 비교해 드려요.';
+          } else if (차이 > 50) {
+            한마디 = '먹은 양이 쓴 양보다 약 ' + 차이.toLocaleString() + ' kcal 많아요.';
+          } else if (차이 < -50) {
+            한마디 = '먹은 양이 쓴 양보다 약 ' + (-차이).toLocaleString() + ' kcal 적어요.';
+          } else {
+            한마디 = '먹은 양과 쓴 양이 비슷해요. 👍';
+          }
+
+          // 6. 남은 칼로리(먹은 양 − 쓴 양)를 운동으로 쓰려면 몇 분?
+          //    분 = 남은 칼로리 ÷ 1분에 쓰는 칼로리
+          //    1분에 쓰는 칼로리 = 운동 강도(MET) × 몸무게 ÷ 60
+          let 남은칼로리 = 차이;                               // 먹은 양 − 쓴 양
+          let 걷기분 = 남은칼로리 / (3.5 * 몸무게 / 60);       // 걷기 3.5 MET
+          let 달리기분 = 남은칼로리 / (8 * 몸무게 / 60);       // 달리기 8 MET
+          let 자전거분 = 남은칼로리 / (6.8 * 몸무게 / 60);     // 자전거 6.8 MET
+          let 웨이트분 = 남은칼로리 / (6 * 몸무게 / 60);       // 웨이트(강하게) 6 MET
+          let 걸음수 = 남은칼로리 / (몸무게 * 0.0005);          // 걸음수
+
+          // 7. 화면에 보여 주기
+          document.querySelector('#tdee').textContent = Math.round(총소모).toLocaleString();
+          document.querySelector('#bmr').textContent = Math.round(기초대사량).toLocaleString() + ' kcal';
+          document.querySelector('#life').textContent = Math.round(생활소모).toLocaleString() + ' kcal';
+          document.querySelector('#exOut').textContent = Math.round(운동합계).toLocaleString() + ' kcal';
+          document.querySelector('#intakeOut').textContent = Math.round(먹은합계).toLocaleString() + ' kcal';
+          if (남은칼로리 > 50) {
+            // 남은 칼로리가 있으면: 운동별 시간 보여 주기
+            document.querySelector('#burnTitle').textContent = '🔥 남은 ' + 남은칼로리.toLocaleString() + ' kcal를 운동으로 쓰려면';
+            document.querySelector('#walkOut').textContent = 시간글자(걷기분);
+            document.querySelector('#stepOut').textContent = '약 ' + Math.round(걸음수).toLocaleString() + '걸음';
+            document.querySelector('#runOut').textContent = 시간글자(달리기분);
+            document.querySelector('#bikeOut').textContent = 시간글자(자전거분);
+            document.querySelector('#weightOut').textContent = 시간글자(웨이트분);
+            document.querySelector('.burn').style.display = 'flex';
+          } else {
+            // 남은 칼로리가 없으면: 운동 칸 숨기기
+            document.querySelector('#burnTitle').textContent = '👍 남은 칼로리가 없어서 더 쓸 필요가 없어요.';
+            document.querySelector('.burn').style.display = 'none';
+          }
+          document.querySelector('#diff').textContent = 한마디;
+          document.querySelector('#result').classList.add('show');
+        }
+      ">결과 보기 📊</button>
+      <p class="error" id="error"></p>
+
+      <!-- ===== 결과 카드 ===== -->
+      <section class="card result" id="result">
+        <p class="speech">
+          오늘 내가 쓴 에너지는<br>
+          <span class="big" id="tdee">0</span> kcal 예요!
+        </p>
+
+        <div class="row"><span>기초대사량 (가만히 있어도 쓰는 양)</span><span id="bmr">0 kcal</span></div>
+        <div class="row"><span>생활하며 쓴 양 (활동량 포함)</span><span id="life">0 kcal</span></div>
+        <div class="row"><span>운동으로 쓴 양</span><span id="exOut">0 kcal</span></div>
+        <div class="row"><span>오늘 먹은 양</span><strong id="intakeOut">0 kcal</strong></div>
+
+
+        <p class="speech" id="diff" style="margin:14px 0 0"></p>
+
+        <!-- 먹은 양을 운동으로 쓰려면 -->
+        <h3 class="burn-title" id="burnTitle">🔥 남은 칼로리를 운동으로 쓰려면</h3>
+        <div class="burn">
+          <div class="burn__item"><span class="burn__icon">🚶</span><span>걷기</span><strong id="walkOut">-</strong><small id="stepOut"></small></div>
+          <div class="burn__item"><span class="burn__icon">🏃</span><span>달리기</span><strong id="runOut">-</strong></div>
+          <div class="burn__item"><span class="burn__icon">🚴</span><span>자전거</span><strong id="bikeOut">-</strong></div>
+          <div class="burn__item"><span class="burn__icon">🏋️</span><span>웨이트 (강하게)</span><strong id="weightOut">-</strong></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== 안내 ===== -->
+    <footer>
+      <p class="notice">
+        공식(Mifflin-St Jeor)과 운동 강도(MET)로 구한 추정치라 실제와 차이가 날 수 있습니다.<br>
+        음식 칼로리는 1인분 평균값이라 양, 조리법, 제품에 따라 달라집니다.<br>
+        식단이나 체중 계획은 의사나 영양사와 상담하세요.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- 음식 이름 자동완성 목록 -->
+  <!-- 음식 목록: 이름(value)과 1인분 칼로리(data-kcal)
+       새 음식은 여기에 한 줄만 추가하면 돼요! (칼로리: 식약처 식품영양성분 DB 평균값 등) -->
+  <datalist id="foodList">
+    <option value="흰쌀밥" data-kcal="310"></option>
+    <option value="잡곡밥" data-kcal="290"></option>
+    <option value="비빔밥" data-kcal="580"></option>
+    <option value="짜장면" data-kcal="700"></option>
+    <option value="짬뽕" data-kcal="600"></option>
+    <option value="칼국수" data-kcal="520"></option>
+    <option value="냉면" data-kcal="490"></option>
+    <option value="라면" data-kcal="500"></option>
+    <option value="우동" data-kcal="450"></option>
+    <option value="볶음밥" data-kcal="480"></option>
+    <option value="김치찌개" data-kcal="290"></option>
+    <option value="된장찌개" data-kcal="240"></option>
+    <option value="부대찌개" data-kcal="490"></option>
+    <option value="삼겹살" data-kcal="590"></option>
+    <option value="닭갈비" data-kcal="460"></option>
+    <option value="제육볶음" data-kcal="420"></option>
+    <option value="불고기" data-kcal="380"></option>
+    <option value="갈비탕" data-kcal="470"></option>
+    <option value="햄버거" data-kcal="520"></option>
+    <option value="피자" data-kcal="270"></option>
+    <option value="크림파스타" data-kcal="600"></option>
+    <option value="토마토파스타" data-kcal="430"></option>
+    <option value="돈카츠" data-kcal="520"></option>
+    <option value="초밥" data-kcal="400"></option>
+    <option value="탕수육" data-kcal="480"></option>
+    <option value="김밥" data-kcal="480"></option>
+    <option value="떡볶이" data-kcal="510"></option>
+    <option value="순대" data-kcal="360"></option>
+    <option value="식빵" data-kcal="66"></option>
+    <option value="도넛" data-kcal="250"></option>
+    <option value="생크림 케이크" data-kcal="380"></option>
+    <option value="아이스크림" data-kcal="200"></option>
+    <option value="감자칩 과자" data-kcal="225"></option>
+    <option value="카페라떼" data-kcal="160"></option>
+    <option value="콜라" data-kcal="140"></option>
+    <option value="후라이드 치킨(크리스피)" data-kcal="249"></option>
+    <option value="양념치킨" data-kcal="259"></option>
+  </datalist>
+
+</body>
+</html>
